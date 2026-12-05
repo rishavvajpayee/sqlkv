@@ -34,6 +34,10 @@ func SetKey(db *sql.DB, slogger *slog.Logger) echo.HandlerFunc {
 		if err := c.Bind(request); err != nil {
 			return c.JSON(http.StatusBadRequest, map[string]string{"message": "invalid request body"})
 		}
+		if request.Key == "" {
+			slogger.Warn("Rejecting set with empty key")
+			return c.JSON(http.StatusBadRequest, map[string]string{"message": "key must not be empty"})
+		}
 		if _, err := database.DbSetKey(slogger, db, request.Key, request.Value, request.ExpiresIn); err != nil {
 			return c.JSON(http.StatusInternalServerError, map[string]string{"message": "failed to set key", "err": err.Error()})
 		}
