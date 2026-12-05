@@ -3,12 +3,15 @@ package database
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"strconv"
 	"strings"
 	"time"
 )
+
+var ErrEmptyKey = errors.New("key must not be empty")
 
 func DbGetKey(slog *slog.Logger, db *sql.DB, key string) (interface{}, error) {
 	// initializing both as strings ( infering data types )
@@ -41,6 +44,10 @@ func DbGetKey(slog *slog.Logger, db *sql.DB, key string) (interface{}, error) {
 }
 
 func DbSetKey(slog *slog.Logger, db *sql.DB, key string, value interface{}, exp int64) (string, error) {
+	if key == "" {
+		slog.Warn("Rejecting DB set with empty key")
+		return "", ErrEmptyKey
+	}
 	valueStr, valueType := convertValue(value)
 	currentTime := time.Now().UTC()
 	var expTime *time.Time
